@@ -887,11 +887,18 @@ if (!SHOW_TESTIMONIALS) document.documentElement.classList.add('no-testi');
   try { sessionStorage.setItem('ld-seen', '1'); } catch (e) {}
   var nEl = document.getElementById('ldN'), cEl = document.getElementById('ldC'), bar = document.getElementById('ldBar');
   root.classList.add('intro'); root.style.overflow = 'hidden';
-  // real progress: fonts, then the full page load. A short minimum keeps the count readable; a cap stops it hanging.
-  var t0 = performance.now(), MIN = 1900, MAX = 7000, done = 0, total = 2, shown = 0, last = -1, over = false;
+  // real progress: fonts, then the hero portrait (not the whole page, so slow phones aren't held back by
+  // images further down). A short minimum keeps the count readable; a cap stops it hanging.
+  var t0 = performance.now(), MIN = 1200, MAX = 2500, done = 0, total = 2, shown = 0, last = -1, over = false;
   var tick = function () { done++; };
   (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(tick, tick);
-  if (document.readyState === 'complete') tick(); else addEventListener('load', tick);
+  var heroReady = function () {
+    var img = document.querySelector('#portrait img'), once = false;
+    var hit = function () { if (!once) { once = true; tick(); } };
+    if (!img || img.complete) return hit();
+    img.addEventListener('load', hit); img.addEventListener('error', hit);
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', heroReady); else heroReady();
   var show = function () { ld.classList.add('rdy'); };
   if (document.fonts && document.fonts.load) document.fonts.load('400 100px "Pixelify Sans"').then(show, show);
   setTimeout(show, 700);
