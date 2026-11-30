@@ -1297,7 +1297,13 @@ if (!SHOW_TESTIMONIALS) document.documentElement.classList.add('no-testi');
   let lenis = null;
   if (!RM && window.Lenis) {
     lenis = new Lenis({ duration: 1.1, easing: t => 1 - Math.pow(1 - t, 4) }); window.__lenis = lenis;
-    const raf = t => { lenis.raf(t); requestAnimationFrame(raf); }; requestAnimationFrame(raf);
+    // the loop runs only while a smooth scroll is animating; a wheel turn or a scrollTo wakes it again
+    let lr = 0, lFresh = false;
+    const raf = t => { if (lFresh) { lFresh = false; lenis.time = t - 1000 / 60; } lenis.raf(t); lr = lenis.animate.isRunning ? requestAnimationFrame(raf) : 0; };
+    const lwake = () => { if (!lr) { lFresh = true; lr = requestAnimationFrame(raf); } };
+    addEventListener('wheel', lwake, { passive: true });
+    const lTo = lenis.scrollTo.bind(lenis); lenis.scrollTo = (...a) => { const r = lTo(...a); lwake(); return r; };
+    lwake();
     $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => { const id = a.getAttribute('href'); const el = id.length > 1 && document.querySelector(id); if (el) { e.preventDefault();
       // touch: card snapping is paused for the whole jump, otherwise iOS snaps to a card on every frame the glide
       // spends inside the work stage, which flickers and can stop the jump part way
@@ -1766,9 +1772,10 @@ if (!SHOW_TESTIMONIALS) document.documentElement.classList.add('no-testi');
       requestAnimationFrame(frame);
     };
     size(); addEventListener('resize', size);
-    const check = () => { const r = sec.getBoundingClientRect(), vh = innerHeight, on = r.bottom > -vh * .2 && r.top < vh * 1.2; if (on && !live) { live = true; requestAnimationFrame(frame); } else if (!on) live = false; };
+    // the light runs only while the section is on screen (the scroll check starts it in the same frame it enters)
+    const check = () => { const r = sec.getBoundingClientRect(), vh = innerHeight, on = r.bottom > 0 && r.top < vh; if (on && !live) { live = true; requestAnimationFrame(frame); } else if (!on) live = false; };
     addEventListener('scroll', check, { passive: true }); addEventListener('resize', check); addEventListener('load', check);
-    new IntersectionObserver(check, { rootMargin: '20% 0px' }).observe(sec);
+    new IntersectionObserver(check).observe(sec);
     live = true; try { frame(performance.now()); } catch (e) {} live = false; check();
   })();
 
@@ -1911,25 +1918,28 @@ if (!SHOW_TESTIMONIALS) document.documentElement.classList.add('no-testi');
       sec.classList.add('js');
       roads.forEach(r => { r.len = r.path.getTotalLength(); });
       const wide = matchMedia('(min-width:900px)'), cl = x => Math.max(0, Math.min(1, x));
-      let ps = 0, on = false, live = -1, lastP = -1, lastR = null;
+      let ps = 0, on = false, live = -1, lastP = -1, lastR = null, prRaf = 0;
+      const kick = () => { if (on && !prRaf) prRaf = requestAnimationFrame(frame); };
       const target = () => {
         const vh = innerHeight;
         if (wide.matches) { const r = stage.getBoundingClientRect(); return .08 + cl((vh * .8 - r.top) / (vh * .8)) * .19 + cl(-r.top / (r.height - vh) / .9) * .73; }
         const r = roads[1].svg.getBoundingClientRect(); return cl((vh * .62 - r.top) / r.height);
       };
       const frame = () => {
+        prRaf = 0;
         const R = roads[wide.matches ? 0 : 1], t = target();
         ps += (t - ps) * .14; if (Math.abs(t - ps) < .0004) ps = t;
-        // nothing moved since the last frame: skip the restyle of the whole section
-        if (ps === lastP && R === lastR) { if (on) requestAnimationFrame(frame); return; }
+        // nothing moved since the last frame: sleep until the next scroll or resize
+        if (ps === lastP && R === lastR) return;
         lastP = ps; lastR = R;
         sec.style.setProperty('--p', ps.toFixed(4));
         const pt = R.path.getPointAtLength(ps * R.len); R.head.setAttribute('transform', `translate(${pt.x.toFixed(1)},${pt.y.toFixed(1)})`);
         let n = 0; R.at.forEach((a, i) => { const lit = ps >= a - .004; if (lit) n++; psteps[i].classList.toggle('on', lit); roads.forEach(q => q.dots[i].classList.toggle('on', lit)); });
         if (n !== live) { live = n; prN.textContent = '0' + Math.max(1, n); ticks.forEach((el, i) => el.classList.toggle('on', i < n)); }
-        if (on) requestAnimationFrame(frame);
+        if (on) prRaf = requestAnimationFrame(frame);
       };
-      new IntersectionObserver(([en]) => { const was = on; on = en.isIntersecting; if (on && !was) requestAnimationFrame(frame); }, { rootMargin: '25% 0px' }).observe(sec);
+      addEventListener('scroll', kick, { passive: true }); addEventListener('resize', kick);
+      new IntersectionObserver(([en]) => { on = en.isIntersecting; kick(); }, { rootMargin: '25% 0px' }).observe(sec);
     }
   }
 
@@ -1960,6 +1970,10 @@ if (!SHOW_TESTIMONIALS) document.documentElement.classList.add('no-testi');
     if (AMB) ['touchstart', 'scroll'].forEach(ev => addEventListener(ev, () => { idleAt = performance.now() + IDLE; }, { passive: true }));
     let ambGlow = null;
     let parked = false, cellEls = [], geo = null, lite = false, hov = null, hSm = 0, heroVisible = true, last = performance.now(), dkNow = -1;
+    // the frame loop sleeps once nothing in the scene moves; scroll, the pointer, a tap, a resize or the next
+    // ambient sweep wake it. put() writes a style only when its value changes, and notes that something moved.
+    let hRaf = 0, hFresh = false, hTimer = 0, moved = false;
+    const put = (el, k, v) => { const s = el.__st || (el.__st = {}); v = String(v); if (s[k] !== v) { s[k] = v; el.style[k] = v; moved = true; } };
     const mouse = { x: 0, y: 0, on: false }, tilt = { x: 0, y: 0 };
     const vec = (cx, cy, i) => { const dx = cx / geo.hw - .5, dy = cy / geo.hh - .5, dz = .4 + (i % 3) * .25, l = Math.hypot(dx, dy, dz) || 1; return [dx / l, dy / l, dz / l]; };
 
@@ -1995,9 +2009,11 @@ if (!SHOW_TESTIMONIALS) document.documentElement.classList.add('no-testi');
     };
 
     const frame = now => {
-      requestAnimationFrame(frame);
-      if (!geo) { last = now; return; }
-      if (!heroVisible) { if (parked) { last = now; return; } hSm = Math.max(0, Math.min(1, scrollY / (geo.hh * .8))); parked = true; } else parked = false;
+      hRaf = 0;
+      if (!geo) return;
+      if (hFresh) { hFresh = false; last = now - 1000 / 60; }
+      if (!heroVisible) { if (parked) return; hSm = Math.max(0, Math.min(1, scrollY / (geo.hh * .8))); parked = true; } else parked = false;
+      moved = false;
       const dt = Math.min((now - last) / 1000, .05); last = now;
       const t = now / 1000, k = a => 1 - Math.exp(-a * dt);
       const raw = Math.max(0, Math.min(1, scrollY / (geo.hh * .8)));
@@ -2006,7 +2022,7 @@ if (!SHOW_TESTIMONIALS) document.documentElement.classList.add('no-testi');
       const live = mouse.on && FINE && h < .6;
       tilt.x += ((live ? mouse.y * 5.5 : 0) - tilt.x) * k(5); tilt.y += ((live ? mouse.x * 7 : 0) - tilt.y) * k(5);
       const T = `perspective(1400px) rotateX(${tilt.x.toFixed(2)}deg) rotateY(${tilt.y.toFixed(2)}deg)`;
-      cells.style.transform = T;
+      put(cells, 'transform', T);
       let wpos = -99, wamp = 0;
       if (AMB && ambGlow) {
         // one slow, eased pass, then a rest (see SWEEP/REST above); only transform and opacity change
@@ -2019,8 +2035,8 @@ if (!SHOW_TESTIMONIALS) document.documentElement.classList.add('no-testi');
         }
         // the band of light sits on the same diagonal the tiles use (col + row = wpos)
         const gxp = geo.gx + (wpos / 2 + .5) * geo.cw, gyp = geo.gy + (wpos / 2 + .5) * geo.ch;
-        ambGlow.style.transform = `translate3d(${gxp.toFixed(1)}px,${gyp.toFixed(1)}px,0) rotate(45deg)`;
-        ambGlow.style.opacity = wamp.toFixed(3);
+        put(ambGlow, 'transform', `translate3d(${gxp.toFixed(1)}px,${gyp.toFixed(1)}px,0) rotate(45deg)`);
+        put(ambGlow, 'opacity', wamp.toFixed(3));
       }
       for (let r = ripples.length - 1; r >= 0; r--) if (now - ripples[r].t0 > 1800) ripples.splice(r, 1);
       const L = h * Math.max(geo.hw, geo.hh) * .9, fade = 1 - Math.max(0, Math.min(1, (h - .5) / .45));
@@ -2038,22 +2054,29 @@ if (!SHOW_TESTIMONIALS) document.documentElement.classList.add('no-testi');
         }
         const lf = c._lift, bob = (lite ? 0 : Math.sin(t * .8 + c._ph) * 5 * (1 - h));
         const tr = `translate3d(${(c._d[0] * L).toFixed(1)}px,${(c._d[1] * L).toFixed(1)}px,${(bob + lf * 46 + w * 26 + rz + c._d[2] * L * .6).toFixed(2)}px) rotateX(${(c._spin[0] * h + lf * mouse.y * 5 - w * 9 + rx).toFixed(2)}deg) rotateY(${(c._spin[1] * h + lf * mouse.x * 6 + w * 13 + ry).toFixed(2)}deg) rotateZ(${(c._spin[2] * h).toFixed(2)}deg)`;
-        if (tr !== c._sig) { c._sig = tr; c.style.transform = tr; }
-        if (fade !== c._o) { c._o = fade; c.style.opacity = fade; }
-        const l2 = Math.round(lf * 20) / 20; if (l2 !== c._l2) { c._l2 = l2; c.style.setProperty('--lift', l2); }
+        if (tr !== c._sig) { c._sig = tr; c.style.transform = tr; moved = true; }
+        if (fade !== c._o) { c._o = fade; c.style.opacity = fade; moved = true; }
+        const l2 = Math.round(lf * 20) / 20; if (l2 !== c._l2) { c._l2 = l2; c.style.setProperty('--lift', l2); moved = true; }
       }
       const drift = Math.max(0, 1 - h * 1.2);
-      copy.style.transform = `${T} translate3d(${(-h * 140).toFixed(1)}px,${(-h * 60).toFixed(1)}px,${(h * 80).toFixed(1)}px)`; copy.style.opacity = drift;
-      lettersEl.style.transform = `${T} translate3d(0,${(-h * 110).toFixed(1)}px,${(h * 40).toFixed(1)}px)`; lettersEl.style.opacity = drift;
-      hello.style.transform = `${T} translate3d(${(hello._d[0] * L).toFixed(1)}px,${(hello._d[1] * L).toFixed(1)}px,${((lite ? 0 : Math.sin(t * .8 + 2) * 5 * (1 - h)) + hello._d[2] * L * .6).toFixed(1)}px)`; hello.style.opacity = fade;
-      cue.style.opacity = Math.max(0, 1 - h * 4);
-      dark.style.opacity = Math.min(1, h * 2.6).toFixed(3);
-      if (lite) pEl.style.opacity = (.5 * (1 - Math.min(1, h * 2.6))).toFixed(3); else pEl.style.opacity = '';
+      put(copy, 'transform', `${T} translate3d(${(-h * 140).toFixed(1)}px,${(-h * 60).toFixed(1)}px,${(h * 80).toFixed(1)}px)`); put(copy, 'opacity', drift);
+      put(lettersEl, 'transform', `${T} translate3d(0,${(-h * 110).toFixed(1)}px,${(h * 40).toFixed(1)}px)`); put(lettersEl, 'opacity', drift);
+      put(hello, 'transform', `${T} translate3d(${(hello._d[0] * L).toFixed(1)}px,${(hello._d[1] * L).toFixed(1)}px,${((lite ? 0 : Math.sin(t * .8 + 2) * 5 * (1 - h)) + hello._d[2] * L * .6).toFixed(1)}px)`); put(hello, 'opacity', fade);
+      put(cue, 'opacity', Math.max(0, 1 - h * 4));
+      put(dark, 'opacity', Math.min(1, h * 2.6).toFixed(3));
+      put(pEl, 'opacity', lite ? (.5 * (1 - Math.min(1, h * 2.6))).toFixed(3) : '');
       const e = h * 1.3 * Math.max(innerWidth, innerHeight);
-      hero.style.clipPath = `inset(${(-e).toFixed(0)}px)`;
+      put(hero, 'clipPath', `inset(${(-e).toFixed(0)}px)`);
       const dk = h > .2 ? 1 : 0;
-      if (dk !== dkNow) { dkNow = dk; inks.forEach(el => el.style.setProperty('--dk', dk)); hero.dataset.tone = dk ? 'dark' : 'mint'; if (scrollY + 48 < geo.hh) nav.classList.toggle('on-dark', !!dk); }
+      if (dk !== dkNow) { dkNow = dk; moved = true; inks.forEach(el => el.style.setProperty('--dk', dk)); hero.dataset.tone = dk ? 'dark' : 'mint'; if (scrollY + 48 < geo.hh) nav.classList.toggle('on-dark', !!dk); }
+      // keep going while anything moved or a ripple is still running; otherwise sleep. On touch screens the
+      // next ambient pass (or the end of the current one) is timed, so wake for it.
+      if (parked) return;
+      if (moved || ripples.length) hRaf = requestAnimationFrame(frame);
+      else if (AMB) hTimer = setTimeout(kick, Math.max(0, (now < sweepAt ? sweepAt : sweepAt + SWEEP + 1) - performance.now()));
     };
+    function kick() { clearTimeout(hTimer); if (!hRaf) { hFresh = true; hRaf = requestAnimationFrame(frame); } }
+    addEventListener('scroll', () => { if (heroVisible || !parked) kick(); }, { passive: true });
 
     const cellAt = (cx, cy) => {
       const hr = hero.getBoundingClientRect(), col = Math.floor((cx - hr.left - geo.gx) / geo.cw), row = Math.floor((cy - hr.top - geo.gy) / geo.ch);
@@ -2067,13 +2090,14 @@ if (!SHOW_TESTIMONIALS) document.documentElement.classList.add('no-testi');
       hero.style.setProperty('--mx', (e.clientX - hr.left) + 'px'); hero.style.setProperty('--my', (e.clientY - hr.top) + 'px');
       const nh = e.target.closest('a,button') ? null : cellAt(e.clientX, e.clientY);
       if (nh !== hov) { flipOff(hov); if (nh && hSm < .05) { clearTimeout(nh._t); nh.classList.add('on'); } hov = nh; }
+      kick();
     });
-    hero.addEventListener('pointerleave', () => { mouse.on = false; flipOff(hov); hov = null; });
+    hero.addEventListener('pointerleave', () => { mouse.on = false; flipOff(hov); hov = null; kick(); });
     hero.addEventListener('click', e => {
       if (!AMB || !geo || hSm > .05 || e.target.closest('a,button')) return;     // tap ripple is for touch screens only
       const o = cellAt(e.clientX, e.clientY); if (!o) return;
       const oi = cellEls.indexOf(o), oc = oi % 7, orow = Math.floor(oi / 7), hr = hero.getBoundingClientRect();
-      ripples.push({ x: e.clientX - hr.left, y: e.clientY - hr.top, t0: performance.now() });
+      ripples.push({ x: e.clientX - hr.left, y: e.clientY - hr.top, t0: performance.now() }); kick();
       // only the tapped tile and its ring of neighbours turn over, white side up
       cellEls.forEach((c, i) => {
         if (!c._vis) return;
@@ -2081,9 +2105,11 @@ if (!SHOW_TESTIMONIALS) document.documentElement.classList.add('no-testi');
         setTimeout(() => { c.classList.add('on', 'rp'); clearTimeout(c._t); c._t = setTimeout(() => { if (c !== hov) c.classList.remove('on'); setTimeout(() => { if (!c.classList.contains('on')) c.classList.remove('rp'); }, 800); }, 520); }, d * 110);
       });
     });
-    new IntersectionObserver(([en]) => { heroVisible = en.isIntersecting; }, { rootMargin: '60% 0px 60% 0px' }).observe(hero);
-    let rq = 0; addEventListener('resize', () => { cancelAnimationFrame(rq); rq = requestAnimationFrame(build); });
-    addEventListener('load', build); build(); requestAnimationFrame(frame);
+    new IntersectionObserver(([en]) => { heroVisible = en.isIntersecting; kick(); }, { rootMargin: '60% 0px 60% 0px' }).observe(hero);
+    // build() restamps every tile, so forget the cached styles and run a frame
+    const rebuild = () => { build(); cellEls.forEach(c => { c._sig = ''; c._o = c._l2 = undefined; }); [cells, copy, lettersEl, hello, cue, dark, pEl, hero, ambGlow].forEach(el => { if (el) el.__st = null; }); kick(); };
+    let rq = 0; addEventListener('resize', () => { cancelAnimationFrame(rq); rq = requestAnimationFrame(rebuild); });
+    addEventListener('load', rebuild); rebuild();
   }
 
   // cursor sparkle: wakes only while the mouse moves. A short light trail follows the pointer, sparks flick off
@@ -2196,10 +2222,11 @@ if (!SHOW_TESTIMONIALS) document.documentElement.classList.add('no-testi');
     measureTones(); addEventListener('resize', measureTones); addEventListener('load', measureTones); setInterval(measureTones, 1500);
     let travel = 0, tSm = 0, lastY = scrollY, speed = 0, mx = 0, my = 0, tmx = 0, tmy = 0, lastT = performance.now(), shown = !document.hidden;
     addEventListener('pointermove', e => { tmx = e.clientX / innerWidth * 2 - 1; tmy = e.clientY / innerHeight * 2 - 1; }, { passive: true });
-    document.addEventListener('visibilitychange', () => { shown = !document.hidden; lastT = performance.now(); });
+    let dRaf = 0;
+    document.addEventListener('visibilitychange', () => { shown = !document.hidden; lastT = performance.now(); if (shown && !dRaf) dRaf = requestAnimationFrame(loop); });
     const sm = (a, b, v) => { const f = Math.max(0, Math.min(1, (v - a) / (b - a))); return f * f * (3 - 2 * f); };
     const loop = now => {
-      requestAnimationFrame(loop); if (!shown) return;
+      dRaf = 0; if (!shown) return; dRaf = requestAnimationFrame(loop);
       const dt = Math.min((now - lastT) / 1000, .05); lastT = now;
       const dy = scrollY - lastY; lastY = scrollY; travel += dy * .00045 + dt * .012;
       const prev = tSm; tSm += (travel - tSm) * (1 - Math.exp(-6 * dt));
@@ -2222,7 +2249,7 @@ if (!SHOW_TESTIMONIALS) document.documentElement.classList.add('no-testi');
       }
       ctx.globalAlpha = 1;
     };
-    requestAnimationFrame(loop);
+    if (shown) dRaf = requestAnimationFrame(loop);
   }
 
   // ticker: triple content for seamless loop
@@ -2281,10 +2308,11 @@ if (!SHOW_TESTIMONIALS) document.documentElement.classList.add('no-testi');
     contact(c, t) { const { ctx, w, h } = c; ctx.fillStyle = '#061217'; ctx.fillRect(0, 0, w, h); const px = 14; for (let y = 0; y < h; y += px) for (let x = 0; x < w; x += px) { const d = Math.hypot(x - w / 2, y - h / 2) / Math.max(w, h); const v = Math.sin(d * 30 - t * .0015); if (v > .92 && d > .18) { ctx.fillStyle = d > .4 ? N9 : N7; ctx.fillRect(x, y, px - 2, px - 2); } } }
   };
   $$('canvas[data-viz]').forEach(cv => { const v = { cv, kind: cv.dataset.viz, c: setup(cv), visible: false }; views.push(v); draw[v.kind](v.c, 1200, cv); });
-  const vio = new IntersectionObserver(es => es.forEach(e => { const v = views.find(x => x.cv === e.target); if (v) v.visible = e.isIntersecting; }));
+  let vRaf = 0;
+  const vLoop = t => { vRaf = 0; let any = false; views.forEach(v => { if (v.visible) { any = true; draw[v.kind](v.c, t, v.cv); } }); if (any) vRaf = requestAnimationFrame(vLoop); };
+  const vio = new IntersectionObserver(es => { es.forEach(e => { const v = views.find(x => x.cv === e.target); if (v) v.visible = e.isIntersecting; }); if (!RM && !vRaf && views.some(v => v.visible)) vRaf = requestAnimationFrame(vLoop); });
   views.forEach(v => vio.observe(v.cv));
   addEventListener('resize', () => views.forEach(v => { v.c = setup(v.cv); draw[v.kind](v.c, performance.now(), v.cv); }));
-  if (!RM) { const loop = t => { views.forEach(v => { if (v.visible) draw[v.kind](v.c, t, v.cv); }); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
 })();
 </script>
 

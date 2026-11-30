@@ -934,9 +934,10 @@ h1{font:500 clamp(36px,5vw,58px)/1 var(--f-display);letter-spacing:-.025em;margi
   const setup = () => { const r = cv.getBoundingClientRect(); const dpr = Math.min(2, devicePixelRatio || 1); cv.width = Math.max(1, r.width * dpr); cv.height = Math.max(1, r.height * dpr); const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); return { ctx, w: r.width, h: r.height }; };
   const draw = { contact(c, t) { const { ctx, w, h } = c; ctx.fillStyle = '#061217'; ctx.fillRect(0, 0, w, h); const px = 14; for (let y = 0; y < h; y += px) for (let x = 0; x < w; x += px) { const d = Math.hypot(x - w / 2, y - h / 2) / Math.max(w, h); const v = Math.sin(d * 30 - t * .0015); if (v > .92 && d > .18) { ctx.fillStyle = d > .4 ? N9 : N7; ctx.fillRect(x, y, px - 2, px - 2); } } } };
   let c = setup(), vis = false; draw.contact(c, 1200);
-  new IntersectionObserver(([e]) => { vis = e.isIntersecting; }).observe(cv);
+  // the field ripples on its own, so it draws only while the footer is on screen
+  let fRaf = 0; const loop = t => { fRaf = 0; if (!vis) return; draw.contact(c, t); fRaf = requestAnimationFrame(loop); };
+  new IntersectionObserver(([e]) => { vis = e.isIntersecting; if (vis && !RM && !fRaf) fRaf = requestAnimationFrame(loop); }).observe(cv);
   addEventListener('resize', () => { c = setup(); draw.contact(c, performance.now()); });
-  if (!RM) { const loop = t => { if (vis) draw.contact(c, t); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
 })();
 
 (() => {
@@ -1001,13 +1002,17 @@ h1{font:500 clamp(36px,5vw,58px)/1 var(--f-display);letter-spacing:-.025em;margi
     new IntersectionObserver(es => es.forEach(e => { inView = e.isIntersecting; if (inView) { v.preload = 'auto'; play(); } else v.pause(); }), {threshold: .35}).observe(box);
     v.addEventListener('play', sync); v.addEventListener('pause', sync); sync();
     pp.addEventListener('click', () => { if (v.paused) { userPaused = false; inView = true; v.play(); } else { userPaused = true; v.pause(); } });
-    const tick = () => {
+    // chapter progress: a frame loop runs only while the video plays; a seek or new metadata repaints once
+    let tr = 0;
+    const paint = () => {
       const t = v.currentTime, d = v.duration || 20;
       items.forEach((li, k) => { const a = ts[k], b = ts[k + 1] ?? d; const f = Math.min(1, Math.max(0, (t - a) / (b - a)));
         li.style.setProperty('--f', f.toFixed(3)); const on = t >= a && t < b; li.classList.toggle('on', on); if (on && now) now.textContent = li.querySelector('.vid-l').textContent; });
-      requestAnimationFrame(tick);
     };
-    requestAnimationFrame(tick);
+    const tick = () => { paint(); tr = v.paused || v.ended ? 0 : requestAnimationFrame(tick); };
+    v.addEventListener('play', () => { if (!tr) tr = requestAnimationFrame(tick); });
+    ['pause', 'ended', 'seeked', 'loadedmetadata'].forEach(ev => v.addEventListener(ev, () => requestAnimationFrame(paint)));
+    paint();
     items.forEach((li, k) => li.querySelector('button').addEventListener('click', () => { v.currentTime = ts[k] + .01; userPaused = false; inView = true; v.play().catch(() => {}); }));
   });
 })();
