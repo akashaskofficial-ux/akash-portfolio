@@ -210,6 +210,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .hero{--u:calc(100vw / 1440);position:relative;height:calc(764 * var(--u));min-height:560px;overflow:hidden;color:var(--deep-500);padding-left:0;padding-right:0;
   background:radial-gradient(60% 46% at 50% 10%,rgba(255,255,255,.28),rgba(255,255,255,0)),linear-gradient(180deg,#E0F5EE 0%,#CFF5E3 31.555%,#A6F5C7 65.364%,#5EFF88 112.7%)}
 .portrait{position:absolute;z-index:1;left:calc(341 * var(--u));top:calc(-187 * var(--u));width:calc(994 * var(--u));aspect-ratio:1;transform:translate3d(var(--px,0),var(--py,0),0);transition:transform .9s var(--ease);pointer-events:none}
+.portrait picture{display:contents}
 .portrait img{width:100%;height:100%;object-fit:cover;display:block}
 .hero-cells{position:absolute;z-index:2;left:0;top:calc(-356 * var(--u));width:100%;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:calc(184.47 * var(--u));pointer-events:none}
 .hero-cells i{position:relative;display:block;transform-style:preserve-3d}
@@ -966,7 +967,7 @@ if (!SHOW_TESTIMONIALS) document.documentElement.classList.add('no-testi');
 <main>
 <!-- 00 HERO -->
 <section class="hero band" id="top" data-tone="mint">
-  <div class="portrait" id="portrait" aria-hidden="true"><img src="img/hero/portrait.png" alt=""></div>
+  <div class="portrait" id="portrait" aria-hidden="true"><picture><source type="image/avif" srcset="img/hero/portrait-640.avif 640w, img/hero/portrait-960.avif 960w, img/hero/portrait-1254.avif 1254w" sizes="(max-width:760px) 152vw, (max-width:1023px) 110vw, 69vw"><source type="image/webp" srcset="img/hero/portrait-640.webp 640w, img/hero/portrait-960.webp 960w, img/hero/portrait-1254.webp 1254w" sizes="(max-width:760px) 152vw, (max-width:1023px) 110vw, 69vw"><img src="img/hero/portrait.png" alt="" width="1254" height="1254" fetchpriority="high" decoding="async"></picture></div>
   <div class="hero-dark" aria-hidden="true"></div>
   <div class="hero-glow" aria-hidden="true"></div>
   <div class="hero-cells" aria-hidden="true" id="cells"></div>
