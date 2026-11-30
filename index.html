@@ -1454,7 +1454,7 @@ if (!SHOW_TESTIMONIALS) document.documentElement.classList.add('no-testi');
       const card = [], img = [];
       for (let k = 0; k <= N; k++) {
         const t = k / N, u = tPos(t) - i, hide = Math.abs(u) > 1.4;
-        card.push({ offset: t, transform: pose(Math.max(-1.6, Math.min(1.6, u)), vw, vh), visibility: hide ? 'hidden' : 'visible' });
+        card.push({ offset: t, transform: pose(Math.max(-1.6, Math.min(1.6, u)), vw, vh), opacity: hide ? 0 : 1 });
         img.push({ offset: t, transform: `translate3d(0,${(u * -40).toFixed(1)}px,0)` });
       }
       const opt = { duration: 1000, fill: 'both', easing: 'linear' };
@@ -1470,7 +1470,7 @@ if (!SHOW_TESTIMONIALS) document.documentElement.classList.add('no-testi');
   const paint = () => {
     anims.forEach(a => { a.currentTime = cur * 1000; });
     const Tp = tPos(cur);
-    wcards.forEach((c, i) => { const a = Math.abs(Tp - i); c.style.zIndex = String(100 - Math.round(a * 50)); c.style.pointerEvents = a < .3 ? 'auto' : 'none'; c.tabIndex = a < .5 ? 0 : -1; });
+    wcards.forEach((c, i) => { const a = Math.abs(Tp - i); c.style.zIndex = String(100 - Math.round(a * 50)); c.style.pointerEvents = a < .3 ? 'auto' : 'none'; });
   };
   const sprTick = now => {
     const dt = Math.min(.05, (now - sprLast) / 1000); sprLast = now;
@@ -1490,9 +1490,9 @@ if (!SHOW_TESTIMONIALS) document.documentElement.classList.add('no-testi');
       const u = Tp - i, a = Math.abs(u);
       c.style.zIndex = String(100 - Math.round(a * 50));
       c.style.pointerEvents = a < .3 ? 'auto' : 'none';
-      c.tabIndex = a < .5 ? 0 : -1;
-      if (a > 1.4) { c.style.visibility = 'hidden'; return; }
-      c.style.visibility = 'visible';
+      // far cards sit off screen; opacity (not visibility) hides them so they stay in the keyboard tab order
+      if (a > 1.4) { c.style.opacity = '0'; return; }
+      c.style.opacity = '1';
       c.style.setProperty('--x', (u * vw * .6).toFixed(1) + 'px');
       c.style.setProperty('--y', (-u * vh * .62).toFixed(1) + 'px');
       c.style.setProperty('--s', Math.max(.36, 1 - .6 * a).toFixed(3));
@@ -1501,6 +1501,18 @@ if (!SHOW_TESTIMONIALS) document.documentElement.classList.add('no-testi');
       c.style.setProperty('--iy', (u * -40).toFixed(1) + 'px');
     });
   };
+  // keyboard: all four cards stay in the tab order. Tabbing onto one glides the page to where that card is the
+  // active one, with card snapping paused for the jump (as the menu links do).
+  if (!RM) wcards.forEach((c, i) => c.addEventListener('focus', () => {
+    wsticky.scrollTop = wsticky.scrollLeft = 0;              // focus must not scroll the clipped stage itself
+    if (!c.matches(':focus-visible')) return;               // a mouse click goes straight to the case study
+    const len = stage.offsetHeight - innerHeight; if (len <= 0) return;
+    const y = Math.round(stage.getBoundingClientRect().top + scrollY + i / (NW - 1 + TAIL) * len);
+    if (Math.abs(scrollY - y) < 2) return;
+    const resume = window.__snapPause ? window.__snapPause() : () => {}; window.__jumping = true;
+    const done = () => { window.__jumping = false; resume(); };
+    if (window.__lenis) window.__lenis.scrollTo(y, { onComplete: done }); else { scrollTo({ top: y, behavior: 'smooth' }); setTimeout(done, 900); }
+  }));
   // card 1 sits centred in a full-height stage, which leaves a tall gap under the heading. Pull the stage up
   // so the heading-to-card gap stays near 64px (48px on phones) at any viewport height.
   const workGap = () => {
