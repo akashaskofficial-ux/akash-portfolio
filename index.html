@@ -226,7 +226,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .hero{--u:calc(100vw / 1440);position:relative;height:calc(764 * var(--u));min-height:560px;overflow:hidden;color:var(--deep-500);padding-left:0;padding-right:0;
   background:radial-gradient(60% 46% at 50% 10%,rgba(255,255,255,.28),rgba(255,255,255,0)),linear-gradient(180deg,#E0F5EE 0%,#CFF5E3 31.555%,#A6F5C7 65.364%,#5EFF88 112.7%)}
 .portrait{position:absolute;z-index:1;left:calc(341 * var(--u));top:calc(-187 * var(--u));width:calc(994 * var(--u));aspect-ratio:1;transform:translate3d(var(--px,0),var(--py,0),0);transition:transform .9s var(--ease);pointer-events:none}
-.portrait picture{display:contents}
+.portrait picture,.work-card .panel picture,.idc-photo picture,.ars-gift picture{display:contents}   /* <picture> wrappers stay out of layout */
 .portrait img{width:100%;height:100%;object-fit:cover;display:block}
 .hero-cells{position:absolute;z-index:2;left:0;top:calc(-356 * var(--u));width:100%;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:calc(184.47 * var(--u));pointer-events:none}
 .hero-cells i{position:relative;display:block;transform-style:preserve-3d}
@@ -983,7 +983,7 @@ if (!SHOW_TESTIMONIALS) document.documentElement.classList.add('no-testi');
 <main>
 <!-- 00 HERO -->
 <section class="hero band" id="top" data-tone="mint">
-  <div class="portrait" id="portrait" aria-hidden="true"><picture><source type="image/avif" srcset="img/hero/portrait-640.avif 640w, img/hero/portrait-960.avif 960w, img/hero/portrait-1254.avif 1254w" sizes="(max-width:760px) 152vw, (max-width:1023px) 110vw, 69vw"><source type="image/webp" srcset="img/hero/portrait-640.webp 640w, img/hero/portrait-960.webp 960w, img/hero/portrait-1254.webp 1254w" sizes="(max-width:760px) 152vw, (max-width:1023px) 110vw, 69vw"><img src="img/hero/portrait.png" alt="" width="1254" height="1254" fetchpriority="high" decoding="async"></picture></div>
+  <div class="portrait" id="portrait" aria-hidden="true"><picture><source type="image/avif" srcset="img/hero/portrait-640.avif 640w, img/hero/portrait-960.avif 960w, img/hero/portrait-1254.avif 1254w" sizes="(max-width:760px) 152vw, (max-width:1023px) 110vw, 69vw"><source type="image/webp" srcset="img/hero/portrait-574.webp 574w, img/hero/portrait-994.webp 994w, img/hero/portrait-1148.webp 1148w, img/hero/portrait-1254.webp 1254w" sizes="(max-width:760px) 152vw, (max-width:1023px) 110vw, 69vw"><img src="img/hero/portrait.png" alt="" width="1254" height="1254" fetchpriority="high" decoding="async"></picture></div>
   <div class="hero-dark" aria-hidden="true"></div>
   <div class="hero-glow" aria-hidden="true"></div>
   <div class="hero-cells" aria-hidden="true" id="cells"></div>
@@ -1024,22 +1024,22 @@ if (!SHOW_TESTIMONIALS) document.documentElement.classList.add('no-testi');
     <div class="works-sticky">
       <div class="work-list">
       <a class="work-card fit" href="case-studies/visual-intelligence.html" data-dir="1" data-speed="1">
-        <div class="panel"><img src="img/works/vi-cover.jpg" alt="Behaviour Timeline workspace on a desktop monitor" loading="lazy"></div>
+        <div class="panel"><picture><source type="image/webp" srcset="img/works/vi-cover-420.webp 420w, img/works/vi-cover-785.webp 785w, img/works/vi-cover-840.webp 840w, img/works/vi-cover-1448.webp 1448w" sizes="(max-width:760px) 108vw, (max-width:1023px) 92vw, min(55vw, 800px)"><img src="img/works/vi-cover.jpg" alt="Behaviour Timeline workspace on a desktop monitor" width="1448" height="1086"></picture></div>
         <div class="txt"><span class="no">01</span><h3>Spatial Design for Enterprise AI Intelligence</h3><p class="sub">Enterprise AI, spatial UI · Interface system designer</p></div>
         <span class="btn ghost"><span class="pill"><span class="lbl" data-t="View work">View work</span></span><span class="chip"><span class="arw"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 8H13M8.5 12.5L13 8L8.5 3.5" stroke="currentColor" stroke-width="1.5"/></svg><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 8H13M8.5 12.5L13 8L8.5 3.5" stroke="currentColor" stroke-width="1.5"/></svg></span></span></span>
       </a>
       <a class="work-card fit" href="case-studies/wind-scada.html" data-dir="-1" data-speed="1.35">
-        <div class="panel"><img src="img/works/fleetpro.jpg" alt="FleetPro turbine overview screen on a tablet: nacelle diagram, pitch gauges and an active-errors list" loading="lazy"></div>
+        <div class="panel"><picture><source type="image/webp" srcset="img/works/fleetpro-357.webp 357w, img/works/fleetpro-669.webp 669w, img/works/fleetpro-714.webp 714w, img/works/fleetpro-1336.webp 1336w" sizes="(max-width:760px) 92vw, (max-width:1023px) 78vw, min(47vw, 680px)"><img src="img/works/fleetpro.jpg" alt="FleetPro turbine overview screen on a tablet: nacelle diagram, pitch gauges and an active-errors list" width="1336" height="1177" loading="lazy" decoding="async"></picture></div>
         <div class="txt"><span class="no">02</span><h3>Industrial Windmill Monitoring System</h3><p class="sub">Wind-farm SCADA platform · Product designer, design system owner</p></div>
         <span class="btn ghost"><span class="pill"><span class="lbl" data-t="View work">View work</span></span><span class="chip"><span class="arw"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 8H13M8.5 12.5L13 8L8.5 3.5" stroke="currentColor" stroke-width="1.5"/></svg><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 8H13M8.5 12.5L13 8L8.5 3.5" stroke="currentColor" stroke-width="1.5"/></svg></span></span></span>
       </a>
       <a class="work-card fit" href="case-studies/ai-consultancy.html" data-dir="1" data-speed="0.85">
-        <div class="panel"><img src="img/works/ai-consultancy.jpg" alt="Enterprise AI consultancy website homepage, Engineering AI with purpose, on a laptop" loading="lazy"></div>
+        <div class="panel"><picture><source type="image/webp" srcset="img/works/ai-consultancy-420.webp 420w, img/works/ai-consultancy-785.webp 785w, img/works/ai-consultancy-840.webp 840w, img/works/ai-consultancy-1448.webp 1448w" sizes="(max-width:760px) 108vw, (max-width:1023px) 92vw, min(55vw, 800px)"><img src="img/works/ai-consultancy.jpg" alt="Enterprise AI consultancy website homepage, Engineering AI with purpose, on a laptop" width="1448" height="1086" loading="lazy" decoding="async"></picture></div>
         <div class="txt"><span class="no">03</span><h3>Brand and website for an enterprise AI consultancy</h3><p class="sub">Enterprise AI, brand and web · Designer</p></div>
         <span class="btn ghost"><span class="pill"><span class="lbl" data-t="View work">View work</span></span><span class="chip"><span class="arw"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 8H13M8.5 12.5L13 8L8.5 3.5" stroke="currentColor" stroke-width="1.5"/></svg><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 8H13M8.5 12.5L13 8L8.5 3.5" stroke="currentColor" stroke-width="1.5"/></svg></span></span></span>
       </a>
       <a class="work-card fit" href="case-studies/ai-memory-app.html" data-dir="-1" data-speed="1.2">
-        <div class="panel"><img src="img/works/ai-memory-app.jpg" alt="AI memory app screens: AI chat summary, home with smart prompts, and all saves by topic" loading="lazy"></div>
+        <div class="panel"><picture><source type="image/webp" srcset="img/works/ai-memory-app-357.webp 357w, img/works/ai-memory-app-669.webp 669w, img/works/ai-memory-app-714.webp 714w, img/works/ai-memory-app-1336.webp 1336w" sizes="(max-width:760px) 92vw, (max-width:1023px) 78vw, min(47vw, 680px)"><img src="img/works/ai-memory-app.jpg" alt="AI memory app screens: AI chat summary, home with smart prompts, and all saves by topic" width="1336" height="1177" loading="lazy" decoding="async"></picture></div>
         <div class="txt"><span class="no">04</span><h3>A chat that remembers everything you save</h3><p class="sub">AI knowledge app, iOS · Solo designer, end to end</p></div>
         <span class="btn ghost"><span class="pill"><span class="lbl" data-t="View work">View work</span></span><span class="chip"><span class="arw"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 8H13M8.5 12.5L13 8L8.5 3.5" stroke="currentColor" stroke-width="1.5"/></svg><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 8H13M8.5 12.5L13 8L8.5 3.5" stroke="currentColor" stroke-width="1.5"/></svg></span></span></span>
       </a>
@@ -1087,7 +1087,7 @@ if (!SHOW_TESTIMONIALS) document.documentElement.classList.add('no-testi');
       <div class="idc-face">
         <span class="idc-slot" aria-hidden="true"></span>
         <div class="idc-top"><span>UI/UX Designer</span><span>TVM · KL</span></div>
-        <div class="idc-photo"><img src="img/about/akash.jpg" alt="" width="600" height="750" draggable="false"></div>
+        <div class="idc-photo"><picture><source type="image/webp" srcset="img/about/akash-203.webp 203w, img/about/akash-249.webp 249w, img/about/akash-406.webp 406w, img/about/akash-498.webp 498w" sizes="(max-width:760px) 203px, 249px"><img src="img/about/akash.jpg" alt="" width="600" height="750" draggable="false" loading="lazy" decoding="async"></picture></div>
         <div class="idc-name"><b>Akash</b><b>S Kumar</b></div>
         <div class="idc-foot"><span class="idc-bars" aria-hidden="true"></span></div>
         <span class="idc-gloss" aria-hidden="true"></span>
@@ -1115,8 +1115,8 @@ if (!SHOW_TESTIMONIALS) document.documentElement.classList.add('no-testi');
       <ul class="t-cards">
         <li class="tslot">
           <figure class="tcard">
-            <img class="tc-img" src="img/testi/card3.jpg" alt="" loading="lazy" draggable="false">
-            <img class="tc-sharp" src="img/testi/card3.jpg" alt="" loading="lazy" draggable="false">
+            <img class="tc-img" src="img/testi/card3.jpg" alt="" loading="lazy" draggable="false" decoding="async">
+            <img class="tc-sharp" src="img/testi/card3.jpg" alt="" loading="lazy" draggable="false" decoding="async">
             <span class="tc-veil" aria-hidden="true"></span><span class="tc-rise" aria-hidden="true"></span><span class="tc-glow" aria-hidden="true"></span><span class="tc-edge" aria-hidden="true"></span>
             <div class="tc-body">
               <span class="tc-mark" aria-hidden="true">“</span>
@@ -1127,8 +1127,8 @@ if (!SHOW_TESTIMONIALS) document.documentElement.classList.add('no-testi');
         </li>
         <li class="tslot">
           <figure class="tcard">
-            <img class="tc-img" src="img/testi/card1.jpg" alt="" loading="lazy" draggable="false">
-            <img class="tc-sharp" src="img/testi/card1.jpg" alt="" loading="lazy" draggable="false">
+            <img class="tc-img" src="img/testi/card1.jpg" alt="" loading="lazy" draggable="false" decoding="async">
+            <img class="tc-sharp" src="img/testi/card1.jpg" alt="" loading="lazy" draggable="false" decoding="async">
             <span class="tc-veil" aria-hidden="true"></span><span class="tc-rise" aria-hidden="true"></span><span class="tc-glow" aria-hidden="true"></span><span class="tc-edge" aria-hidden="true"></span>
             <div class="tc-body">
               <span class="tc-mark sm" aria-hidden="true">“</span>
@@ -1139,8 +1139,8 @@ if (!SHOW_TESTIMONIALS) document.documentElement.classList.add('no-testi');
         </li>
         <li class="tslot">
           <figure class="tcard">
-            <img class="tc-img" src="img/testi/card2.jpg" alt="" loading="lazy" draggable="false">
-            <img class="tc-sharp" src="img/testi/card2.jpg" alt="" loading="lazy" draggable="false">
+            <img class="tc-img" src="img/testi/card2.jpg" alt="" loading="lazy" draggable="false" decoding="async">
+            <img class="tc-sharp" src="img/testi/card2.jpg" alt="" loading="lazy" draggable="false" decoding="async">
             <span class="tc-veil" aria-hidden="true"></span><span class="tc-rise" aria-hidden="true"></span><span class="tc-glow" aria-hidden="true"></span><span class="tc-edge" aria-hidden="true"></span>
             <div class="tc-body">
               <span class="tc-mark" aria-hidden="true">“</span>
@@ -1192,34 +1192,34 @@ if (!SHOW_TESTIMONIALS) document.documentElement.classList.add('no-testi');
       <p class="ars-sub">Tools support the work: research, interaction design, prototyping, visual systems and collaboration.</p>
     </div>
     <div class="ars-gift">
-      <img class="beam" src="img/tools/beam.svg" alt="">
-      <img class="glow" src="img/tools/glow.svg" alt="">
+      <img class="beam" src="img/tools/beam.svg" alt="" loading="lazy" decoding="async">
+      <img class="glow" src="img/tools/glow.svg" alt="" loading="lazy" decoding="async">
       <button class="box" id="giftBox" type="button" aria-expanded="false" aria-controls="toolsRow" aria-label="Open the gift to see my tools">
         <span class="wob">
-          <img class="body" src="img/tools/gift.png" alt="" width="442" height="303">
+          <picture><source type="image/webp" srcset="img/tools/gift-264.webp 264w, img/tools/gift-442.webp 442w, img/tools/gift-528.webp 528w, img/tools/gift-884.webp 884w" sizes="(max-width:760px) 68vw, (max-width:1023px) 33vw, 442px"><img class="body" src="img/tools/gift.png" alt="" width="442" height="303" loading="lazy" decoding="async"></picture>
           <span class="inner" aria-hidden="true"></span>
-          <img class="lid" src="img/tools/gift.png" alt="" width="442" height="303">
+          <picture><source type="image/webp" srcset="img/tools/gift-264.webp 264w, img/tools/gift-442.webp 442w, img/tools/gift-528.webp 528w, img/tools/gift-884.webp 884w" sizes="(max-width:760px) 68vw, (max-width:1023px) 33vw, 442px"><img class="lid" src="img/tools/gift.png" alt="" width="442" height="303" loading="lazy" decoding="async"></picture>
         </span>
         <span class="ars-hint" aria-hidden="true">Click to unwrap</span>
       </button>
-      <img class="spark" src="img/tools/spark13.svg" alt="" style="--x:657;--y:374;--w:13;--n:0"><img class="spark" src="img/tools/spark13.svg" alt="" style="--x:588;--y:404;--w:13;--n:1"><img class="spark" src="img/tools/spark12.svg" alt="" style="--x:614;--y:395;--w:12;--n:2"><img class="spark" src="img/tools/spark12.svg" alt="" style="--x:569;--y:426;--w:12;--n:3"><img class="spark" src="img/tools/spark14.svg" alt="" style="--x:630;--y:446;--w:14;--n:4"><img class="spark" src="img/tools/spark13.svg" alt="" style="--x:687;--y:465;--w:13;--n:5"><img class="spark" src="img/tools/spark15.svg" alt="" style="--x:590;--y:496;--w:15;--n:6">
+      <img class="spark" src="img/tools/spark13.svg" alt="" style="--x:657;--y:374;--w:13;--n:0" loading="lazy" decoding="async"><img class="spark" src="img/tools/spark13.svg" alt="" style="--x:588;--y:404;--w:13;--n:1" loading="lazy" decoding="async"><img class="spark" src="img/tools/spark12.svg" alt="" style="--x:614;--y:395;--w:12;--n:2" loading="lazy" decoding="async"><img class="spark" src="img/tools/spark12.svg" alt="" style="--x:569;--y:426;--w:12;--n:3" loading="lazy" decoding="async"><img class="spark" src="img/tools/spark14.svg" alt="" style="--x:630;--y:446;--w:14;--n:4" loading="lazy" decoding="async"><img class="spark" src="img/tools/spark13.svg" alt="" style="--x:687;--y:465;--w:13;--n:5" loading="lazy" decoding="async"><img class="spark" src="img/tools/spark15.svg" alt="" style="--x:590;--y:496;--w:15;--n:6" loading="lazy" decoding="async">
     </div>
     <ul class="ars-tools" id="toolsRow" aria-label="Tools I use">
-        <li class="tool" style="--x:268;--y:220;--i:0"><img src="img/tools/claude.png" alt="" width="42" height="43" loading="lazy"><span>Claude</span></li>
-        <li class="tool" style="--x:354;--y:220;--i:1"><img src="img/tools/vercel.png" alt="" width="42" height="43" loading="lazy"><span>Vercel</span></li>
-        <li class="tool" style="--x:440;--y:220;--i:2"><img src="img/tools/antigravity.png" alt="" width="42" height="43" loading="lazy"><span>Antigravity</span></li>
-        <li class="tool" style="--x:526;--y:220;--i:3"><img src="img/tools/framer.png" alt="" width="42" height="43" loading="lazy"><span>Framer</span></li>
-        <li class="tool" style="--x:612;--y:220;--i:4"><img src="img/tools/figma.png" alt="" width="42" height="43" loading="lazy"><span>Figma</span></li>
-        <li class="tool" style="--x:698;--y:220;--i:5"><img src="img/tools/protopie.png" alt="" width="42" height="43" loading="lazy"><span>ProtoPie</span></li>
-        <li class="tool" style="--x:784;--y:220;--i:6"><img src="img/tools/cursor.png" alt="" width="42" height="43" loading="lazy"><span>Cursor</span></li>
-        <li class="tool" style="--x:870;--y:220;--i:7"><img src="img/tools/notion.png" alt="" width="42" height="43" loading="lazy"><span>Notion</span></li>
-        <li class="tool" style="--x:957;--y:220;--i:8"><img src="img/tools/lottiefiles.png" alt="" width="42" height="43" loading="lazy"><span>LottieFiles</span></li>
-        <li class="tool" style="--x:384;--y:311;--i:9"><img src="img/tools/photoshop.png" alt="" width="42" height="43" loading="lazy"><span>Photoshop</span></li>
-        <li class="tool" style="--x:475;--y:310;--i:10"><img src="img/tools/teams.png" alt="" width="42" height="43" loading="lazy"><span>Teams</span></li>
-        <li class="tool" style="--x:563;--y:310;--i:11"><img src="img/tools/canva.png" alt="" width="42" height="43" loading="lazy"><span>Canva</span></li>
-        <li class="tool" style="--x:648;--y:310;--i:12"><img src="img/tools/chatgpt.png" alt="" width="42" height="43" loading="lazy"><span>ChatGPT</span></li>
-        <li class="tool" style="--x:745;--y:310;--i:13"><img src="img/tools/stitch.png" alt="" width="42" height="43" loading="lazy"><span>Google Stitch</span></li>
-        <li class="tool" style="--x:843;--y:310;--i:14"><img src="img/tools/figma-motion.png" alt="" width="42" height="43" loading="lazy"><span>Figma Motion</span></li>
+        <li class="tool" style="--x:268;--y:220;--i:0"><img src="img/tools/claude.png" alt="" width="42" height="43" loading="lazy" decoding="async"><span>Claude</span></li>
+        <li class="tool" style="--x:354;--y:220;--i:1"><img src="img/tools/vercel.png" alt="" width="42" height="43" loading="lazy" decoding="async"><span>Vercel</span></li>
+        <li class="tool" style="--x:440;--y:220;--i:2"><img src="img/tools/antigravity.png" alt="" width="42" height="43" loading="lazy" decoding="async"><span>Antigravity</span></li>
+        <li class="tool" style="--x:526;--y:220;--i:3"><img src="img/tools/framer.png" alt="" width="42" height="43" loading="lazy" decoding="async"><span>Framer</span></li>
+        <li class="tool" style="--x:612;--y:220;--i:4"><img src="img/tools/figma.png" alt="" width="42" height="43" loading="lazy" decoding="async"><span>Figma</span></li>
+        <li class="tool" style="--x:698;--y:220;--i:5"><img src="img/tools/protopie.png" alt="" width="42" height="43" loading="lazy" decoding="async"><span>ProtoPie</span></li>
+        <li class="tool" style="--x:784;--y:220;--i:6"><img src="img/tools/cursor.png" alt="" width="42" height="43" loading="lazy" decoding="async"><span>Cursor</span></li>
+        <li class="tool" style="--x:870;--y:220;--i:7"><img src="img/tools/notion.png" alt="" width="42" height="43" loading="lazy" decoding="async"><span>Notion</span></li>
+        <li class="tool" style="--x:957;--y:220;--i:8"><img src="img/tools/lottiefiles.png" alt="" width="42" height="43" loading="lazy" decoding="async"><span>LottieFiles</span></li>
+        <li class="tool" style="--x:384;--y:311;--i:9"><img src="img/tools/photoshop.png" alt="" width="42" height="43" loading="lazy" decoding="async"><span>Photoshop</span></li>
+        <li class="tool" style="--x:475;--y:310;--i:10"><img src="img/tools/teams.png" alt="" width="42" height="43" loading="lazy" decoding="async"><span>Teams</span></li>
+        <li class="tool" style="--x:563;--y:310;--i:11"><img src="img/tools/canva.png" alt="" width="42" height="43" loading="lazy" decoding="async"><span>Canva</span></li>
+        <li class="tool" style="--x:648;--y:310;--i:12"><img src="img/tools/chatgpt.png" alt="" width="42" height="43" loading="lazy" decoding="async"><span>ChatGPT</span></li>
+        <li class="tool" style="--x:745;--y:310;--i:13"><img src="img/tools/stitch.png" alt="" width="42" height="43" loading="lazy" decoding="async"><span>Google Stitch</span></li>
+        <li class="tool" style="--x:843;--y:310;--i:14"><img src="img/tools/figma-motion.png" alt="" width="42" height="43" loading="lazy" decoding="async"><span>Figma Motion</span></li>
     </ul>
   </div>
 </section>
