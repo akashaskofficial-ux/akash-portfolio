@@ -721,28 +721,40 @@ html.snap-works{scroll-snap-type:y mandatory}
   *,*::before,*::after{animation:none!important;transition:none!important}
   .rot-list ul{transform:none!important}
 }
-/* ---------- loading screen (Figma 123:300) + tile reveal ----------
-   A dark screen with a pixel percentage, one line, a progress bar and two captions. When loading ends the dark
-   screen splits into the hero's own tile grid and clears diagonally from the top-left corner, while each hero
-   tile drops and fades into place underneath. */
-.loader{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:var(--deep-800);color:var(--white)}
-.loader.grid{background:none;pointer-events:none}
-.ld-box{width:min(560px, 100% - 48px);display:flex;flex-direction:column;align-items:center;text-align:center;opacity:0;transition:opacity .4s var(--ease),transform .5s var(--ease)}
-.loader.rdy .ld-box{opacity:1}
-.loader.bye .ld-box{opacity:0;transform:translateY(-14px)}
-.ld-n{font:400 clamp(92px,24vw,156px)/1 var(--f-pixel);letter-spacing:-.06em;color:var(--neon-100);font-variant-numeric:tabular-nums;margin:0}
-.ld-m{margin:20px 0 0;font:300 clamp(26px,7vw,45px)/1 var(--f-body);letter-spacing:-.03em}
-.ld-track{position:relative;width:100%;height:16px;margin-top:31px;border-radius:999px;background:var(--deep-425)}
-.ld-fill{position:absolute;left:2px;top:2px;bottom:2px;width:calc((100% - 4px) * var(--p,0));border-radius:999px;background:var(--neon)}
-.ld-row{display:flex;justify-content:space-between;gap:16px;width:100%;margin:20px 0 0;font:500 12px/1.2 var(--f-mono);text-align:left}
-.ld-row span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
-.ld-tiles{position:absolute;inset:0;overflow:hidden}
-.ld-tiles i{position:absolute;background:var(--deep-800);box-shadow:0 0 0 .6px var(--deep-800);animation:ldOut .55s var(--ease) both;animation-delay:var(--d)}
-@keyframes ldOut{to{opacity:0;transform:scale(.8)}}
+/* ---------- loading screen: split window + tile reveal ----------
+   AKASH and KUMAR rise in, a window opens between them and flicks through the project covers, then that
+   window grows to fill the screen. The window is a hole in the dark screen (a huge box-shadow), so what it
+   finally shows is the live hero itself. A thin bar at the bottom follows real loading progress. Once the
+   window is full, each hero tile drops and fades into place, corner to corner. */
+.loader{position:fixed;inset:0;z-index:100;display:grid;place-items:center;overflow:hidden;color:var(--neon-25)}
+.ld-row{display:flex;align-items:center;width:100vw;font-size:clamp(40px,10.5vw,176px)}
+@media (max-width:560px){ .ld-row{font-size:12vw} }
+.ld-side{position:relative;z-index:1;flex:1 1 0;min-width:0;display:flex}
+.ld-side.l{justify-content:flex-end}
+.ld-word{display:flex;white-space:nowrap;font:500 1em/1 var(--f-display);letter-spacing:-.035em;text-transform:uppercase;opacity:0}
+.loader.rdy .ld-word{opacity:1}
+.ld-m{display:block;overflow:hidden;padding-bottom:.05em;margin-bottom:-.05em}
+.ld-c{display:block;transform:translateY(105%)}
+.loader.still .ld-c{transform:none}
+.loader.still .ld-win{margin:0 .14em}
+.ld-win{position:relative;flex:none;width:0;height:.74em;box-shadow:0 0 0 300vmax var(--deep-800)}
+.ld-ph,.ld-win img{position:absolute;inset:0;width:100%;height:100%}
+.ld-ph{background:var(--deep-500)}
+.ld-win img{object-fit:cover;opacity:0}
+.ld-win img.on{opacity:1}
+.ld-bar{position:absolute;z-index:1;left:50%;bottom:calc(40px + env(safe-area-inset-bottom, 0px));transform:translateX(-50%);width:min(240px, 100% - 64px);display:flex;align-items:center;gap:12px;font:500 11px/1 var(--f-mono);color:var(--muted-200);font-variant-numeric:tabular-nums;opacity:0;transition:opacity .4s var(--ease)}
+.loader.rdy .ld-bar{opacity:1}
+.loader.go .ld-bar{opacity:0}
+.ld-track{position:relative;flex:1;height:2px;border-radius:2px;background:rgba(231,255,237,.14);overflow:hidden}
+.ld-fill{position:absolute;inset:0;transform-origin:left;transform:scaleX(var(--p,0));background:var(--neon)}
+.ld-pc{min-width:4ch;text-align:right}
 @keyframes tileIn{from{opacity:0;transform:translateY(-26px) scale(.86)}to{opacity:1;transform:none}}
 html.intro .hero-copy,html.intro .hero .letters,html.intro .hero .tile,html.intro .hero .scroll-cue{opacity:0!important}
+html.intro .hero-cells .f,html.intro .progress{opacity:0}
+/* desktop draws the portrait inside the tiles; until they land, the plain portrait stands in so the window opens onto the full hero */
+html.intro-p .hero.fx .portrait{opacity:1}
+html.intro-p .hero .portrait,html.intro-t .hero .portrait{transition:transform .9s var(--ease),opacity .6s var(--ease)}
 html.intro-t .hero-copy,html.intro-t .hero .letters,html.intro-t .hero .tile,html.intro-t .hero .scroll-cue{transition:opacity .9s var(--ease)}
-@media (max-width:560px){ .ld-track{height:14px;margin-top:26px} .ld-row{font-size:11px} }
 
 /* desktop: the cursor becomes the View work button over a card */
 .vw-cur{position:fixed;left:0;top:0;z-index:90;pointer-events:none;opacity:0;transform:translate3d(var(--cx,-200px),var(--cy,-200px),0) translate(-50%,-50%) scale(.4);transition:opacity .2s var(--ease),transform .25s var(--ease)}
@@ -819,12 +831,12 @@ html.intro-t .hero-copy,html.intro-t .hero .letters,html.intro-t .hero .tile,htm
 <span class="progress" id="progress" aria-hidden="true"></span>
 
 <div class="loader" id="loader" role="status" aria-label="Loading portfolio">
-  <div class="ld-box">
-    <p class="ld-n" aria-hidden="true"><span id="ldN">0</span>%</p>
-    <p class="ld-m">Warming up pixels...</p>
-    <div class="ld-track" id="ldBar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="ld-fill"></span></div>
-    <p class="ld-row" aria-hidden="true"><span>A little craft takes a moment.</span><span><span id="ldC">0</span> / 100</span></p>
+  <div class="ld-row" aria-hidden="true">
+    <div class="ld-side l"><div class="ld-word"><span class="ld-m"><span class="ld-c">A</span></span><span class="ld-m"><span class="ld-c">k</span></span><span class="ld-m"><span class="ld-c">a</span></span><span class="ld-m"><span class="ld-c">s</span></span><span class="ld-m"><span class="ld-c">h</span></span></div></div>
+    <div class="ld-win" id="ldWin"><span class="ld-ph"></span><img src="img/works/vi-cover-420.webp" alt="" decoding="async" fetchpriority="low"><img src="img/works/fleetpro-357.webp" alt="" decoding="async" fetchpriority="low"><img src="img/works/ai-consultancy-420.webp" alt="" decoding="async" fetchpriority="low"><img src="img/works/ai-memory-app-357.webp" alt="" decoding="async" fetchpriority="low"></div>
+    <div class="ld-side"><div class="ld-word"><span class="ld-m"><span class="ld-c">K</span></span><span class="ld-m"><span class="ld-c">u</span></span><span class="ld-m"><span class="ld-c">m</span></span><span class="ld-m"><span class="ld-c">a</span></span><span class="ld-m"><span class="ld-c">r</span></span></div></div>
   </div>
+  <div class="ld-bar"><div class="ld-track" id="ldBar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="ld-fill"></span></div><span class="ld-pc" aria-hidden="true"><span id="ldN">0</span>%</span></div>
 </div>
 <noscript><style>
 .loader{display:none}</style></noscript>
@@ -842,42 +854,85 @@ if (!SHOW_TESTIMONIALS) document.documentElement.classList.add('no-testi');
   var seen = false; try { seen = sessionStorage.getItem('ld-seen') === '1'; } catch (e) {}
   if (seen) { ld.remove(); return; }
   try { sessionStorage.setItem('ld-seen', '1'); } catch (e) {}
-  var nEl = document.getElementById('ldN'), cEl = document.getElementById('ldC'), bar = document.getElementById('ldBar');
-  root.classList.add('intro'); root.style.overflow = 'hidden';
-  // real progress: fonts, then the hero portrait (not the whole page, so slow phones aren't held back by
-  // images further down). A short minimum keeps the count readable; a cap stops it hanging.
-  var t0 = performance.now(), MIN = 1200, MAX = 2500, done = 0, total = 2, shown = 0, last = -1, over = false;
-  var tick = function () { done++; };
-  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(tick, tick);
-  var heroReady = function () {
-    var img = document.querySelector('#portrait img'), once = false;
-    var hit = function () { if (!once) { once = true; tick(); } };
-    if (!img || img.complete) return hit();
-    img.addEventListener('load', hit); img.addEventListener('error', hit);
+  root.classList.add('intro', 'intro-p'); root.style.overflow = 'hidden';
+  var RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var EIO = 'cubic-bezier(.87,0,.13,1)', EOUT = 'cubic-bezier(.16,1,.3,1)';
+  var win = document.getElementById('ldWin'), ph = win.querySelector('.ld-ph'), covers = [].slice.call(win.querySelectorAll('img'));
+  var row = ld.querySelector('.ld-row'), nEl = document.getElementById('ldN'), bar = document.getElementById('ldBar');
+  var MIN = RM ? 900 : 2300, MAX = 8000;     // a full pass of the covers on fast networks; never hold anyone past 8s
+
+  // real progress: fonts, the hero portrait and the four covers count as one step each
+  var t0 = performance.now(), total = 6, done = 0, lastStep = t0;
+  var stepper = function () { var hit = false; return function () { if (!hit) { hit = true; done++; lastStep = performance.now(); } }; };
+  var fontStep = stepper();
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(fontStep, fontStep);
+  var watch = function (img, extra) {
+    var s = stepper(), ok = function () { if (extra) extra(); s(); };
+    if (img.complete) { if (img.naturalWidth) ok(); else s(); return; }
+    img.addEventListener('load', ok); img.addEventListener('error', s);
   };
+  covers.forEach(function (c) { watch(c, function () { c.ready = true; }); });
+  var heroReady = function () { var img = document.querySelector('#portrait img'); if (img) watch(img); else stepper()(); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', heroReady); else heroReady();
-  var show = function () { ld.classList.add('rdy'); };
-  if (document.fonts && document.fonts.load) document.fonts.load('400 100px "Pixelify Sans"').then(show, show);
-  setTimeout(show, 700);
-  var finish = function () {
-    setTimeout(function () { ld.classList.add('bye'); }, 260);
-    setTimeout(function () {
-      if (window.__reveal) window.__reveal();
-      else { ld.remove(); root.classList.remove('intro'); root.style.overflow = ''; }
-    }, 640);
-  };
+
+  // the bar: eases toward real progress and keeps creeping inside the current step, so a slow
+  // connection still sees it move; it can't finish before MIN, and gives up waiting at MAX
+  var shown = 0, last = -1, complete = false, onComplete = null;
   var frame = function (now) {
-    var el = now - t0, real = Math.min(1, done / total), timed = Math.min(1, el / MIN);
-    var target = (real >= 1 || el > MAX) ? timed : Math.min(timed, .9 * (.4 + .6 * real));
-    shown += (target * 100 - shown) * .14;
+    var el = now - t0, real = el > MAX ? 1 : done / total;
+    var creep = real < 1 ? (1 / total) * .85 * (1 - Math.exp(-(now - lastStep) / 1800)) : 0;
+    var target = Math.min(real + creep, Math.min(1, el / MIN));
+    shown += (target * 100 - shown) * .12;
     if (target >= 1 && shown > 99.4) shown = 100;
-    var v = Math.round(shown);
-    if (v !== last) { last = v; nEl.textContent = v; cEl.textContent = v; bar.setAttribute('aria-valuenow', v); }
+    var v = Math.floor(shown);
+    if (v !== last) { last = v; nEl.textContent = v; bar.setAttribute('aria-valuenow', v); }
     bar.style.setProperty('--p', (shown / 100).toFixed(4));
-    if (shown >= 100) { if (!over) { over = true; finish(); } return; }
+    if (shown >= 100) { complete = true; if (onComplete) onComplete(); return; }
     requestAnimationFrame(frame);
   };
-  requestAnimationFrame(frame);
+  var whenComplete = function (fn) { if (complete) fn(); else onComplete = fn; };
+
+  var finish = function () {
+    if (window.__reveal) window.__reveal();
+    else { ld.remove(); root.classList.remove('intro', 'intro-p'); root.style.overflow = ''; }
+  };
+  var go = function () {
+    ld.classList.add('rdy'); requestAnimationFrame(frame);
+    if (RM || !win.animate) { ld.classList.add('still'); whenComplete(function () { setTimeout(finish, 200); }); return; }
+    // 1. the name rises in, letter by letter
+    [].slice.call(ld.querySelectorAll('.ld-c')).forEach(function (c, i) {
+      c.animate([{ transform: 'translateY(105%)' }, { transform: 'none' }], { duration: 1000, delay: i * 40, easing: EOUT, fill: 'forwards' });
+    });
+    setTimeout(function () {
+      // 2. the window opens between AKASH and KUMAR
+      var fs = parseFloat(getComputedStyle(row).fontSize), h = fs * .74, w = h * 1.45, gap = fs * .08;
+      win.animate([{ width: '0px', marginLeft: '0px', marginRight: '0px' }, { width: w + 'px', marginLeft: gap + 'px', marginRight: gap + 'px' }], { duration: 1100, easing: EIO, fill: 'forwards' });
+      // 3. it flicks through whichever covers have arrived, until loading is done and every cover has shown once
+      var k = -1, shownCount = 0, cur = null;
+      var flick = setInterval(function () {
+        for (var n = 0; n < covers.length; n++) {
+          k = (k + 1) % covers.length;
+          if (covers[k].ready) { if (cur) cur.classList.remove('on'); cur = covers[k]; cur.classList.add('on'); shownCount++; break; }
+        }
+        if (complete && (shownCount >= covers.length || performance.now() - t0 > MAX)) {
+          clearInterval(flick);
+          setTimeout(function () {
+            // 4. the covers drop away to show the live hero through the window, which then grows to fill the screen
+            if (cur) cur.classList.remove('on'); ph.remove(); ld.classList.add('go');
+            if (scrollY > innerHeight * .5) { finish(); return; }
+            var r = win.getBoundingClientRect();
+            win.animate([{ width: r.width + 'px', height: r.height + 'px', marginLeft: gap + 'px', marginRight: gap + 'px' }, { width: innerWidth + 'px', height: innerHeight + 'px', marginLeft: '0px', marginRight: '0px' }], { duration: 1400, easing: EIO, fill: 'forwards' })
+              .finished.then(function () { ld.remove(); }, function () { ld.remove(); });
+            setTimeout(finish, 750);    // the tiles start dropping in while the window is still opening out
+          }, 300);
+        }
+      }, 300);
+    }, 650);
+  };
+  // start once the display face is ready, so the name never flashes in a fallback font
+  var started = false, start = function () { if (!started) { started = true; go(); } };
+  if (document.fonts && document.fonts.load) document.fonts.load('500 100px "Archivo"').then(start, start);
+  setTimeout(start, 700);
 })();
 </script>
 <header class="nav" id="nav">
@@ -1263,7 +1318,8 @@ if (!SHOW_TESTIMONIALS) document.documentElement.classList.add('no-testi');
   };
   for (let i = 0; i < 140; i++) addCell(i);
 
-  // loading screen hand-off: split the dark screen into the hero's tile grid and clear it corner to corner
+  // loading screen hand-off: called while the split window is opening out over the hero (the loader removes itself
+  // when it's done); each hero tile drops and fades in, corner to corner
   {
     const root = document.documentElement, ld = $('#loader');
     if (ld && ld.isConnected && root.classList.contains('intro') && window.__lenis) window.__lenis.stop();
@@ -1273,30 +1329,23 @@ if (!SHOW_TESTIMONIALS) document.documentElement.classList.add('no-testi');
       const h1 = $('.hero h1.split');
       const showCopy = () => { root.classList.add('intro-t'); root.classList.remove('intro'); if (h1) { h1.classList.remove('play'); void h1.offsetWidth; h1.classList.add('play'); } };
       if (RM || !first || scrollY > innerHeight * .5) {
-        ld.style.transition = 'opacity .5s'; ld.style.opacity = 0; showCopy(); unlock();
+        ld.style.transition = 'opacity .5s'; ld.style.opacity = 0; showCopy(); root.classList.remove('intro-p'); unlock();
         setTimeout(() => { ld.remove(); root.classList.remove('intro-t'); }, 900);
         return;
       }
-      const hr = heroEl.getBoundingClientRect(), x0 = hr.left + cells.offsetLeft, y0 = hr.top + cells.offsetTop;
-      const cw = cells.offsetWidth / 7, ch = first.offsetHeight;
-      const r0 = Math.floor(-y0 / ch), r1 = Math.ceil((innerHeight - y0) / ch) - 1;
+      const hr = heroEl.getBoundingClientRect(), y0 = hr.top + cells.offsetTop, ch = first.offsetHeight;
+      const r0 = Math.max(0, Math.floor(-y0 / ch)), r1 = Math.ceil((innerHeight - y0) / ch) - 1;
       const maxStep = 6 + (r1 - r0), stepMs = Math.min(70, 950 / maxStep);
-      const wrap = document.createElement('div'); wrap.className = 'ld-tiles';
-      for (let r = r0; r <= r1; r++) for (let c = 0; c < 7; c++) {
-        const t = document.createElement('i');
-        t.style.cssText = `left:${(x0 + c * cw).toFixed(2)}px;top:${(y0 + r * ch).toFixed(2)}px;width:${cw.toFixed(2)}px;height:${ch.toFixed(2)}px;--d:${Math.round((c + r - r0) * stepMs)}ms`;
-        wrap.appendChild(t);
-      }
       [...cells.children].forEach((c, i) => {
         const col = i % 7, row = Math.floor(i / 7); if (row < r0 || row > r1) return;
         const f = c.querySelector('.f'); f.style.animation = `tileIn .75s var(--ease) ${Math.round((col + row - r0) * stepMs + 60)}ms both`;
         f.addEventListener('animationend', () => { f.style.animation = ''; }, { once: true });
       });
-      ld.appendChild(wrap); ld.classList.add('grid');
       const total = maxStep * stepMs + 600;
       setTimeout(showCopy, total * .45);
       setTimeout(unlock, total * .7);
-      setTimeout(() => { ld.remove(); setTimeout(() => root.classList.remove('intro-t'), 1000); }, total + 80);
+      setTimeout(() => root.classList.remove('intro-p'), total);
+      setTimeout(() => root.classList.remove('intro-t'), total + 1000);
     };
   }
 
