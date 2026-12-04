@@ -65,7 +65,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 /* ---------- type ---------- */
 .eyebrow{font:500 10px/1.1 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--grey-800)}
 .mint .eyebrow{color:var(--muted-400)}
-.display{font:500 clamp(34px,4.1vw,58px)/1 var(--f-display);letter-spacing:-.02em;text-transform:uppercase;text-wrap:balance;margin:0;color:var(--neon-100)}
+.display{font:500 clamp(34px,4.1vw,58px)/1.04 var(--f-display);letter-spacing:-.025em;text-wrap:balance;margin:0;color:var(--neon-100)}
 .mint .display{color:var(--deep-500)}
 .display-m{font:500 clamp(24px,2.3vw,33px)/.95 var(--f-display);letter-spacing:-.02em;text-transform:uppercase;margin:0}
 .display-s{font:500 16px/1.05 var(--f-display);letter-spacing:-.01em;text-transform:uppercase;margin:0}
@@ -218,7 +218,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .rot-list li{list-style:none;height:1.1em;display:flex;align-items:center;letter-spacing:-.03em;color:var(--neon-700);white-space:nowrap}
 .rot-list li::after{content:"";width:10px;height:.8em;margin-left:12px;background:var(--neon);animation:blink 1.1s steps(1) infinite;flex:none}
 
-.hero h1{font:500 calc(58 * var(--u))/1 var(--f-display);letter-spacing:-.02em;text-transform:uppercase;margin:0;width:100%}
+.hero h1{font:500 calc(58 * var(--u))/1.04 var(--f-display);letter-spacing:-.025em;margin:0;width:100%}
 .hero .body-l{font-size:max(15px,calc(18 * var(--u)));line-height:1.3;letter-spacing:-.01em;color:var(--ink-80);width:calc(470 * var(--u));max-width:none}
 .ctas{display:flex;flex-wrap:wrap;gap:16px}
 .scroll-cue{position:absolute;z-index:4;left:24px;top:calc(714 * var(--u));font:500 12px/1.2 var(--f-mono);display:flex;gap:8px;align-items:center}
@@ -265,7 +265,7 @@ body.no-dust .dust{opacity:0}
 .works{background:#061217}
 .works .wrap{max-width:1176px}
 .works-head{display:grid;gap:16px;justify-items:center;text-align:center;margin-bottom:72px}
-.works-head .display{font-size:clamp(34px,4.03vw,58px);line-height:1;color:var(--neon-100)}
+.works-head .display{font-size:clamp(34px,4.03vw,58px);line-height:1.04;color:var(--neon-100)}
 .works{padding-block:0}
 .works-intro{padding:128px 16px 24px}
 .works-intro .works-head{margin:0}
@@ -337,7 +337,7 @@ html.snap-works{scroll-snap-type:y mandatory}
 .arsenal{--k:calc(100cqw / 1312);container-type:inline-size;position:relative;max-width:1312px;margin:0 auto;aspect-ratio:1312/786}
 .arsenal>*{container-type:normal}
 .ars-head{position:absolute;inset:0 0 auto;text-align:center;z-index:3}
-.ars-title{position:absolute;left:0;right:0;top:calc(54 * var(--k));margin:0;font:500 calc(58 * var(--k))/1 var(--f-display);letter-spacing:-.02em;text-transform:uppercase;color:#112529}
+.ars-title{position:absolute;left:0;right:0;top:calc(54 * var(--k));margin:0;font:500 calc(58 * var(--k))/1.04 var(--f-display);letter-spacing:-.025em;color:#112529}
 .ars-sub{position:absolute;left:0;right:0;top:calc(138 * var(--k));margin:0;font:400 calc(18 * var(--k))/1.3 var(--f-body);letter-spacing:-.01em;color:#536F74}
 .ars-gift{position:absolute;inset:0;z-index:1}
 .ars-gift>*{position:absolute;display:block;max-width:none}
@@ -470,7 +470,7 @@ html.snap-works{scroll-snap-type:y mandatory}
 .t-intro{padding:0 var(--gutter-r) 0 var(--gutter-l)}
 .t-head{position:relative;z-index:2;display:grid;gap:16px;justify-items:center;text-align:center;padding:clamp(96px,13.5vh,128px) 0 clamp(24px,4vh,48px)}
 .t-head .eyebrow{color:var(--white-72)}
-.t-title{margin:0;font:500 clamp(26px,3.02vw,43px)/1.163 var(--f-display);letter-spacing:-.02em;text-transform:uppercase;color:var(--neon-100)}
+.t-title{margin:0;font:500 clamp(26px,3.02vw,43px)/1.163 var(--f-display);letter-spacing:-.025em;color:var(--neon-100)}
 .t-title>span{display:block}
 .t-cards{--g:0;position:relative;z-index:2;list-style:none;margin:0;padding:0;width:min(1160px,100%);flex:1;perspective:1600px}
 .tslot{--lit:0;position:absolute;top:50%;transform-origin:50% 50%;left:0;right:0;margin-inline:auto;width:min(600px,100%,calc((100svh - 240px) * 1.26));container-type:inline-size;perspective:1100px;will-change:transform}
@@ -654,7 +654,7 @@ html.snap-works{scroll-snap-type:y mandatory}
 
 .kpanel .codetag{display:flex;width:max-content;margin:0 auto 12px}
 .about .codetag,.kpanel .codetag{color:var(--neon-ink)}
-.khead{margin:0 auto 10px;max-width:24ch;text-align:center;font:500 clamp(26px,2.6vw,38px)/1 var(--f-display);letter-spacing:-.02em;text-transform:uppercase;text-wrap:balance;color:var(--deep-500)}
+.khead{margin:0 auto 10px;max-width:24ch;text-align:center;font:500 clamp(26px,2.6vw,38px)/1.04 var(--f-display);letter-spacing:-.025em;text-wrap:balance;color:var(--deep-500)}
 
 .fbar .legal{margin:0;display:flex;flex-wrap:wrap;gap:4px 14px;font:400 12px/1.4 var(--f-mono);color:var(--muted-200)}
 .fbar .legal span{color:var(--neon-100)}
@@ -990,7 +990,7 @@ if (!SHOW_TESTIMONIALS) document.documentElement.classList.add('no-testi');
       <span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Product Designer, UX Engineer</span>
       <div class="rot-list" aria-hidden="true"><ul id="roles"><li>Product Designer</li><li>UX Engineer</li><li>Product Designer</li></ul></div>
     </div>
-    <h1 class="split">Crafting clarity out of complexity.</h1>
+    <h1 class="split">Crafting Clarity out of Complexity.</h1>
     <p class="body-l">I design for the person using it at 2am under pressure, not the person in the demo.</p>
     <div class="ctas">
       <a class="btn dl" href="/Akash-S-Kumar-UX-Resume.pdf" target="_blank" rel="noopener" aria-label="Open resume (PDF)">
@@ -1007,7 +1007,7 @@ if (!SHOW_TESTIMONIALS) document.documentElement.classList.add('no-testi');
   <div class="works-intro">
     <div class="works-head">
       <span class="codetag">Selected work</span>
-      <h2 class="display split">Complex products. Clearer decisions.</h2>
+      <h2 class="display split">Complex Products. Clearer Decisions.</h2>
     </div>
   </div>
   <div class="works-stage" style="--n:4">
@@ -1043,7 +1043,7 @@ if (!SHOW_TESTIMONIALS) document.documentElement.classList.add('no-testi');
     <div class="sec-head about-head">
       <span class="codetag">About me</span>
       <span class="eyebrow">02 · Story</span>
-      <h2 class="display split">I ask “why” a lot.<br>Then I make it make sense.</h2>
+      <h2 class="display split">I Ask “Why” a Lot.<br>Then I Make It Make Sense.</h2>
     </div>
     <div class="about-grid">
       <div class="about-copy">
@@ -1093,7 +1093,7 @@ if (!SHOW_TESTIMONIALS) document.documentElement.classList.add('no-testi');
     <div class="t-head">
       <span class="codetag">In their words</span>
       <span class="eyebrow">03 · Testimonials</span>
-      <h2 class="t-title" aria-label="Good work. Even better partnerships."><span class="split" aria-hidden="true">Good work.</span><span class="split" aria-hidden="true">Even better partnerships.</span></h2>
+      <h2 class="t-title" aria-label="Good Work. Even Better Partnerships."><span class="split" aria-hidden="true">Good Work.</span><span class="split" aria-hidden="true">Even Better Partnerships.</span></h2>
     </div>
   </div>
   <div class="t-stage">
@@ -1150,7 +1150,7 @@ if (!SHOW_TESTIMONIALS) document.documentElement.classList.add('no-testi');
     <div class="sec-head">
       <span class="codetag">How I work</span>
       <span class="eyebrow">04 · Process</span>
-      <h2 class="display split">From the right problem to a buildable product.</h2>
+      <h2 class="display split">From the Right Problem to a Buildable Product.</h2>
       <p class="body-l">The same route on every project, whatever the product.</p>
     </div>
   </div>
@@ -1178,7 +1178,7 @@ if (!SHOW_TESTIMONIALS) document.documentElement.classList.add('no-testi');
 <section class="band lab tools" id="proof" data-tone="mint">
   <div class="arsenal" id="gift">
     <div class="ars-head">
-      <h2 class="ars-title split">My arsenal</h2>
+      <h2 class="ars-title split">My Arsenal</h2>
       <p class="ars-sub">Tools support the work: research, interaction design, prototyping, visual systems and collaboration.</p>
     </div>
     <div class="ars-gift">
@@ -1221,7 +1221,7 @@ if (!SHOW_TESTIMONIALS) document.documentElement.classList.add('no-testi');
     <div class="wrap">
       <div class="kpanel" id="kpanel">
         <span class="codetag">Say hello</span>
-        <h2 class="khead split">Let's build something together.</h2>
+        <h2 class="khead split">Let's Build Something Together.</h2>
         <p class="khint" aria-hidden="true">Psst, these work on your keyboard too: <kbd>M</kbd><kbd>L</kbd><kbd>R</kbd><kbd>D</kbd><kbd>B</kbd></p>
         <ul class="keys">
         <li class="kcol dn">
